@@ -1,0 +1,13 @@
+fastapi
+uvicorn
+whisper-openai
+openai-whisper
+nltk
+scikit-learn
+networkx
+aiohttp
+asyncio
+python-multipart
+requests
+streamlit
+numpy
