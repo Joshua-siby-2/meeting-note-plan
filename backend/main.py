@@ -21,9 +21,15 @@ from sklearn.metrics.pairwise import cosine_similarity
 import networkx as nx
 import aiohttp
 import asyncio
+from datetime import datetime
 
 # Set up logging
-logging.basicConfig(level=logging.INFO)
+# Set up logging with timestamps
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
+    datefmt='%Y-%m-%d %H:%M:%S'
+)
 logger = logging.getLogger(__name__)
 
 # Download NLTK data (for better sentence tokenization)
@@ -86,6 +92,7 @@ app.add_middleware(
 
 
 async def summarize_with_ollama(transcript: str, max_length: int = 4000) -> Optional[str]:
+    logger.info("Starting summarization")
     """Summarize transcript using Ollama LLM"""
     try:
         prompt = f"""Please provide a concise and professional summary of the following meeting transcript. 
@@ -96,7 +103,7 @@ async def summarize_with_ollama(transcript: str, max_length: int = 4000) -> Opti
         {transcript[:max_length]}
 
         Summary:"""
-
+        logger.info("Making call to ollama")
         async with aiohttp.ClientSession() as session:
             async with session.post(
                     f"{OLLAMA_BASE_URL}/api/generate",
@@ -113,6 +120,7 @@ async def summarize_with_ollama(transcript: str, max_length: int = 4000) -> Opti
                     timeout=300
             ) as response:
                 if response.status == 200:
+                    logger.info("Got response from ollamma : 200")
                     result = await response.json()
                     summary = result.get("response", "").strip()
                     # Clean up any extra text that might come from the model
@@ -132,6 +140,7 @@ async def summarize_with_ollama(transcript: str, max_length: int = 4000) -> Opti
 
 
 async def extract_actions_with_ollama(transcript: str, max_length: int = 3000) -> Optional[List[Dict]]:
+    logger.info("Started extract actions with ollama")
     """Extract action items using Ollama LLM"""
     try:
         prompt = f"""Analyze this meeting transcript and extract specific action items, tasks, and assignments. 
@@ -148,7 +157,7 @@ async def extract_actions_with_ollama(transcript: str, max_length: int = 3000) -
         {transcript[:max_length]}
 
         JSON response:"""
-
+        logger.info("Making call to ollama")
         async with aiohttp.ClientSession() as session:
             async with session.post(
                     f"{OLLAMA_BASE_URL}/api/generate",
@@ -165,11 +174,13 @@ async def extract_actions_with_ollama(transcript: str, max_length: int = 3000) -
                     timeout=450
             ) as response:
                 if response.status == 200:
+                    logger.info("Got 200 response from ollama")
                     result = await response.json()
                     response_text = result.get("response", "").strip()
 
                     try:
                         # Try to parse JSON response
+                        logger.info("Parsing ollama response")
                         json_match = re.search(r'\[\s*{.*}\s*\]', response_text, re.DOTALL)
                         if json_match:
                             actions = json.loads(json_match.group())

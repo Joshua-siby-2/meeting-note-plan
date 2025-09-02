@@ -26,6 +26,7 @@ This application transcribes meeting audio and uses an LLM to generate structure
     ```bash
     # From the project root
     uvicorn backend.main:app --reload
+    uvicorn backend.main:app --reload --host 0.0.0.0 --port 8007
     ```
 
 3.  **Run the Frontend Application:**

@@ -109,11 +109,6 @@ with st.sidebar:
     - Minimize background noise
     - Use clear, concise language
     - Mention action items explicitly
-    - For best AI results, install Ollama and pull a model:
-      ```bash
-      curl -fsSL https://ollama.ai/install.sh | sh
-      ollama pull mistral
-      ```
     """)
 
     # App info
@@ -281,11 +276,6 @@ with col2:
 
         **Supported formats:** WAV, MP3, M4A, MP4, MPEG, FLAC, OGG
 
-        **For best results:** Install Ollama and pull a model:
-        ```bash
-        curl -fsSL https://ollama.ai/install.sh | sh
-        ollama pull mistral
-        ```
         """)
 
         # Features list
